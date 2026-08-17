@@ -1,8 +1,10 @@
 import axios from "axios";
 import { getAuthToken } from "../utils/auth";
 
+const BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+
 const API = axios.create({
-  baseURL: "http://localhost:4000/api/fir",
+  baseURL: `${BASE}/api/fir`,
 });
 
 // Attach JWT token to every FIR request automatically

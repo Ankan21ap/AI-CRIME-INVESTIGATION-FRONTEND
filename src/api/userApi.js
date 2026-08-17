@@ -1,8 +1,10 @@
 import axios from "axios";
 import { getAuthToken } from "../utils/auth";
 
+const BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000";
+
 const API = axios.create({
-  baseURL: "http://localhost:4000/users",
+  baseURL: `${BASE}/users`,
 });
 
 // Attach JWT token to every request automatically
