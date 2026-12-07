@@ -5,6 +5,7 @@ import { getFirs } from "../api/firapi";
 export default function Dashboard() {
   const [firs, setFirs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     const fetchCases = async () => {
@@ -61,6 +62,25 @@ export default function Dashboard() {
   ];
 
   const threatLogs = (firs.length > 0 ? firs : defaultThreats).slice(0, 4);
+  const filteredThreatLogs = threatLogs.filter((threat) => {
+    const query = searchTerm.trim().toLowerCase();
+    if (!query) return true;
+
+    const searchableText = [
+      threat.firNumber,
+      threat._id,
+      threat.title,
+      threat.type,
+      threat.incidentLocation,
+      threat.status,
+      threat.complainantName,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    return searchableText.includes(query);
+  });
 
   return (
     <div className="page">
@@ -129,8 +149,37 @@ export default function Dashboard() {
                 fontWeight: 600,
               }}
             >
-              {loading ? "Syncing..." : `${threatLogs.length} Active Records`}
+              {loading ? "Syncing..." : `${filteredThreatLogs.length} Active Records`}
             </span>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "0.6rem",
+              padding: "0.7rem 0.85rem",
+              border: "1px solid var(--border-subtle, #e2e8f0)",
+              borderRadius: "var(--radius-sm, 6px)",
+              background: "#f8fafc",
+              marginBottom: "1rem",
+            }}
+          >
+            <span style={{ fontSize: "1rem" }}>🔎</span>
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search case or incident"
+              style={{
+                width: "100%",
+                border: "none",
+                outline: "none",
+                background: "transparent",
+                color: "var(--text-primary)",
+                fontSize: "0.92rem",
+              }}
+            />
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
@@ -138,8 +187,12 @@ export default function Dashboard() {
               <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
                 Loading recent incident logs...
               </p>
+            ) : filteredThreatLogs.length === 0 ? (
+              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                No matching case found.
+              </p>
             ) : (
-              threatLogs.map((threat) => (
+              filteredThreatLogs.map((threat) => (
                 <div
                   key={threat._id || threat.id}
                   style={{

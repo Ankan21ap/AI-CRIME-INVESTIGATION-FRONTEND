@@ -56,22 +56,43 @@ export default function CrimeMap({ firList = [], height = "520px" }) {
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
 
-      // Dark CartoDB Tiles vs Street OpenStreetMap
-      const darkTiles = L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-        {
-          attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://openstreetmap.org">OSM</a>',
-          maxZoom: 19,
-        }
-      );
+      const mapTilerKey = import.meta.env.VITE_MAPTILER_API_KEY?.trim();
 
-      const streetTiles = L.tileLayer(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {
-          attribution: '&copy; OpenStreetMap contributors',
-          maxZoom: 19,
-        }
-      );
+      // MapTiler Tiles (with CARTO / OpenStreetMap fallback if no key)
+      const darkTiles = mapTilerKey
+        ? L.tileLayer(
+            `https://api.maptiler.com/maps/streets-v2-dark/256/{z}/{x}/{y}.png?key=${mapTilerKey}`,
+            {
+              attribution:
+                '&copy; <a href="https://www.maptiler.com/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+              maxZoom: 20,
+            }
+          )
+        : L.tileLayer(
+            "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+            {
+              attribution:
+                '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://openstreetmap.org">OSM</a>',
+              maxZoom: 19,
+            }
+          );
+
+      const streetTiles = mapTilerKey
+        ? L.tileLayer(
+            `https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key=${mapTilerKey}`,
+            {
+              attribution:
+                '&copy; <a href="https://www.maptiler.com/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+              maxZoom: 20,
+            }
+          )
+        : L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+              attribution: "&copy; OpenStreetMap contributors",
+              maxZoom: 19,
+            }
+          );
 
       if (mapTheme === "dark") {
         darkTiles.addTo(map);

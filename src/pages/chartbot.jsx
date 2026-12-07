@@ -44,7 +44,11 @@ export default function Chatbot() {
       id: "msg-0",
       sender: "bot",
       text: `Greetings, ${user?.name ? user.name.split(" ")[0] : "Officer"}. I am **Sentinel AI Intelligence Core**, your specialized assistant for FIR case management, legal procedure guidance, and investigation workflows in India.\n\nHow may I assist your query or investigation today?`,
-      timestamp: new Date().toLocaleTimeString("en-IN", { hour12: false, hour: "2-digit", minute: "2-digit" }),
+      timestamp: new Date().toLocaleTimeString("en-IN", {
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
     },
   ]);
   const [inputMessage, setInputMessage] = useState("");
@@ -73,7 +77,8 @@ export default function Chatbot() {
 
   // Web Speech API initialization for voice input
   useEffect(() => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
@@ -82,7 +87,9 @@ export default function Chatbot() {
 
       recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
-        setInputMessage((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        setInputMessage((prev) =>
+          prev ? `${prev} ${transcript}` : transcript,
+        );
         setIsListening(false);
       };
 
@@ -100,7 +107,9 @@ export default function Chatbot() {
 
   const handleVoiceInput = () => {
     if (!recognitionRef.current) {
-      alert("Voice input is not supported in this browser. Please use Google Chrome or Microsoft Edge.");
+      alert(
+        "Voice input is not supported in this browser. Please use Google Chrome or Microsoft Edge.",
+      );
       return;
     }
 
@@ -119,14 +128,19 @@ export default function Chatbot() {
   };
 
   const handleSendMessage = async (textToSend) => {
-    const query = typeof textToSend === "string" ? textToSend.trim() : inputMessage.trim();
+    const query =
+      typeof textToSend === "string" ? textToSend.trim() : inputMessage.trim();
     if (!query || isLoading) return;
 
     const userMessage = {
       id: `user-${Date.now()}`,
       sender: "user",
       text: query,
-      timestamp: new Date().toLocaleTimeString("en-IN", { hour12: false, hour: "2-digit", minute: "2-digit" }),
+      timestamp: new Date().toLocaleTimeString("en-IN", {
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
     };
 
     setMessages((prev) => [...prev, userMessage]);
@@ -135,13 +149,19 @@ export default function Chatbot() {
 
     try {
       const res = await sendChatMessage(query);
-      const botReply = res.data?.reply || "I apologize, but no response was received from the AI core.";
+      const botReply =
+        res.data?.reply ||
+        "I apologize, but no response was received from the AI core.";
 
       const botMessage = {
         id: `bot-${Date.now()}`,
         sender: "bot",
         text: botReply,
-        timestamp: new Date().toLocaleTimeString("en-IN", { hour12: false, hour: "2-digit", minute: "2-digit" }),
+        timestamp: new Date().toLocaleTimeString("en-IN", {
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
       };
 
       setMessages((prev) => [...prev, botMessage]);
@@ -155,7 +175,11 @@ export default function Chatbot() {
           error?.response?.data?.message ||
           error?.response?.data?.error ||
           "⚠️ Failed to connect to the AI intelligence server. Please verify your backend and GROQ_API_KEY.",
-        timestamp: new Date().toLocaleTimeString("en-IN", { hour12: false, hour: "2-digit", minute: "2-digit" }),
+        timestamp: new Date().toLocaleTimeString("en-IN", {
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
@@ -200,7 +224,11 @@ export default function Chatbot() {
   };
 
   const handleClearChat = () => {
-    if (window.confirm("Are you sure you want to reset the current intelligence conversation?")) {
+    if (
+      window.confirm(
+        "Are you sure you want to reset the current intelligence conversation?",
+      )
+    ) {
       window.speechSynthesis?.cancel();
       setSpeakingId(null);
       setMessages([
@@ -208,7 +236,11 @@ export default function Chatbot() {
           id: "msg-0",
           sender: "bot",
           text: `Chat session reset. **Sentinel AI Core** is ready for new queries.`,
-          timestamp: new Date().toLocaleTimeString("en-IN", { hour12: false, hour: "2-digit", minute: "2-digit" }),
+          timestamp: new Date().toLocaleTimeString("en-IN", {
+            hour12: false,
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
         },
       ]);
     }
@@ -218,7 +250,7 @@ export default function Chatbot() {
     const formattedLog = messages
       .map(
         (m) =>
-          `[${m.timestamp}] ${m.sender === "bot" ? "SENTINEL AI" : user?.name || "OFFICER"}:\n${m.text}\n`
+          `[${m.timestamp}] ${m.sender === "bot" ? "SENTINEL AI" : user?.name || "OFFICER"}:\n${m.text}\n`,
       )
       .join("\n---\n\n");
 
@@ -238,7 +270,9 @@ export default function Chatbot() {
       let formattedLine = line;
 
       // Handle bullet points
-      const isBullet = formattedLine.trim().startsWith("* ") || formattedLine.trim().startsWith("- ");
+      const isBullet =
+        formattedLine.trim().startsWith("* ") ||
+        formattedLine.trim().startsWith("- ");
       if (isBullet) {
         formattedLine = formattedLine.trim().substring(2);
       }
@@ -260,9 +294,12 @@ export default function Chatbot() {
           parts.push(formattedLine.substring(lastIndex, match.index));
         }
         parts.push(
-          <strong key={`b-${idx}-${match.index}`} style={{ color: "#00e5ff", fontWeight: "600" }}>
+          <strong
+            key={`b-${idx}-${match.index}`}
+            style={{ color: "#00e5ff", fontWeight: "600" }}
+          >
             {match[1]}
-          </strong>
+          </strong>,
         );
         lastIndex = boldRegex.lastIndex;
       }
@@ -301,7 +338,15 @@ export default function Chatbot() {
               paddingLeft: "0.5rem",
             }}
           >
-            <span style={{ color: "#00e5ff", fontSize: "0.9rem", lineHeight: "1.4" }}>•</span>
+            <span
+              style={{
+                color: "#00e5ff",
+                fontSize: "0.9rem",
+                lineHeight: "1.4",
+              }}
+            >
+              •
+            </span>
             <span style={{ flex: 1 }}>{parts}</span>
           </div>
         );
@@ -327,17 +372,10 @@ export default function Chatbot() {
       {/* ─── Top Command Header ─── */}
       <header className="cb-header">
         <div className="cb-header-left">
-          <div className="cb-badge-row">
-            <span className="cb-badge pulse">
-              <span className="cb-pulse-dot" />
-              AI CORE: ACTIVE
-            </span>
-            <span className="cb-meta-tag">LLAMA-3.3-70B NEURAL ENGINE</span>
-            <span className="cb-meta-tag">CITIFIX LEGAL ASSISTANT</span>
-          </div>
           <h1 className="cb-title">SENTINEL AI CASE INTELLIGENCE</h1>
           <p className="cb-subtitle">
-            Autonomous guidance for FIR filing, legal clauses, suspect tracking workflows, and investigative forensics.
+            Autonomous guidance for FIR filing, legal clauses, suspect tracking
+            workflows, and investigative forensics.
           </p>
         </div>
 
@@ -358,7 +396,11 @@ export default function Chatbot() {
           >
             🗑️ Reset
           </button>
-          <Link to="/dashboard" className="cb-btn-primary" style={{ textDecoration: "none" }}>
+          <Link
+            to="/dashboard"
+            className="cb-btn-primary"
+            style={{ textDecoration: "none" }}
+          >
             ← Dashboard
           </Link>
         </div>
@@ -376,21 +418,30 @@ export default function Chatbot() {
                 className={`cb-message-row ${isBot ? "bot-row" : "user-row"}`}
               >
                 {isBot && (
-                  <div className="cb-avatar bot-avatar" title="Sentinel AI Intelligence Core">
+                  <div
+                    className="cb-avatar bot-avatar"
+                    title="Sentinel AI Intelligence Core"
+                  >
                     <span className="cb-avatar-glow" />
                     🤖
                   </div>
                 )}
 
-                <div className={`cb-bubble ${isBot ? "bot-bubble" : "user-bubble"} ${msg.isError ? "error-bubble" : ""}`}>
+                <div
+                  className={`cb-bubble ${isBot ? "bot-bubble" : "user-bubble"} ${msg.isError ? "error-bubble" : ""}`}
+                >
                   <div className="cb-bubble-header">
                     <span className="cb-sender-name">
-                      {isBot ? "SENTINEL AI CORE" : user?.name || "INVESTIGATOR"}
+                      {isBot
+                        ? "SENTINEL AI CORE"
+                        : user?.name || "INVESTIGATOR"}
                     </span>
                     <span className="cb-timestamp">{msg.timestamp}</span>
                   </div>
 
-                  <div className="cb-bubble-content">{renderFormattedText(msg.text)}</div>
+                  <div className="cb-bubble-content">
+                    {renderFormattedText(msg.text)}
+                  </div>
 
                   {isBot && !msg.isError && (
                     <div className="cb-bubble-footer">
@@ -415,7 +466,10 @@ export default function Chatbot() {
                 </div>
 
                 {!isBot && (
-                  <div className="cb-avatar user-avatar" title={user?.name || "Officer"}>
+                  <div
+                    className="cb-avatar user-avatar"
+                    title={user?.name || "Officer"}
+                  >
                     👮
                   </div>
                 )}
@@ -427,11 +481,13 @@ export default function Chatbot() {
           {isLoading && (
             <div className="cb-message-row bot-row">
               <div className="cb-avatar bot-avatar">
-                <span className="cb-avatar-glow active" />
-                ⚡
+                <span className="cb-avatar-glow active" />⚡
               </div>
               <div className="cb-bubble bot-bubble loading-bubble">
-                <div className="cb-sender-name" style={{ marginBottom: "0.4rem" }}>
+                <div
+                  className="cb-sender-name"
+                  style={{ marginBottom: "0.4rem" }}
+                >
                   SENTINEL AI PROCESSING...
                 </div>
                 <div className="cb-typing-indicator">
@@ -479,7 +535,11 @@ export default function Chatbot() {
               type="button"
               className={`cb-voice-btn ${isListening ? "listening" : ""}`}
               onClick={handleVoiceInput}
-              title={isListening ? "Listening... click to stop" : "Voice input via Microphone"}
+              title={
+                isListening
+                  ? "Listening... click to stop"
+                  : "Voice input via Microphone"
+              }
             >
               {isListening ? "🔴" : "🎙️"}
             </button>
